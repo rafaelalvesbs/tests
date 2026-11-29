@@ -229,8 +229,82 @@ window.Router.register('homeconcurseiro', async () => {
 
     window.iniciarJornada = () => {
         if (!dadosConcurso) return;
-        document.getElementById('card-concurso-nome').innerText = dadosConcurso.titulo;
+        const tituloAtual = dadosConcurso.titulo || '';
+        document.getElementById('card-concurso-nome').innerText = tituloAtual;
+
+        const cardProximo = document.getElementById('card-concurso-proximo');
+        const tituloLimpo = tituloAtual.toLowerCase().replace(/\s+/g, '');
+        let nomeProximo = '';
+
+        if (tituloLimpo.includes('1ºsemestre') || tituloLimpo.includes('1semestre')) {
+            nomeProximo = '2º Semestre';
+        } else if (tituloLimpo.includes('2ºsemestre') || tituloLimpo.includes('2semestre')) {
+            nomeProximo = '3º Semestre';
+        }
+
+        if (nomeProximo && cardProximo) {
+            document.getElementById('card-proximo-nome').innerText = nomeProximo;
+            cardProximo.style.display = 'block';
+            window.dadosOfertaSemestre = { atual: tituloAtual, proximo: nomeProximo };
+        } else if (cardProximo) {
+            cardProximo.style.display = 'none';
+        }
+
         window.irParaView('view-concurso');
+    };
+
+    window.copiarPixOferta = (btn) => {
+        const chave = "04152750324";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(chave);
+        } else {
+            const temp = document.createElement('input');
+            temp.value = chave;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+        }
+        if (btn) {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> CHAVE COPIADA!';
+            btn.style.background = '#10b981';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa-regular fa-copy"></i> COPIAR CHAVE PIX';
+                btn.style.background = '#0f172a';
+            }, 2500);
+        }
+    };
+
+    window.abrirOfertaSemestre = () => {
+        if (!window.dadosOfertaSemestre) return;
+        const { atual, proximo } = window.dadosOfertaSemestre;
+        const textoZap = encodeURIComponent(`Olá! Fiz o Pix de R$ 29,90 para garantir a revisão do ${proximo}. Segue o comprovante:`);
+        const linkZap = `https://wa.me/5588999428778?text=${textoZap}`;
+
+        const msg = `
+            <div style="text-align:center;">
+                <p style="color:#334155; font-size:14px; line-height:1.5; margin:0 0 12px 0;">
+                    Gostou da revisão do <strong style="color:#0f172a;">${atual}</strong>? Então garanta já a sua revisão do próximo semestre (<strong style="color:#0284c7;">${proximo}</strong>)!
+                </p>
+                <div style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border:2px dashed #10b981; border-radius:14px; padding:14px; margin-bottom:14px;">
+                    <div style="font-size:12px; color:#64748b; text-decoration:line-through; font-weight:700;">De R$ 69,90</div>
+                    <div style="font-size:26px; color:#059669; font-weight:900; margin:2px 0;">por R$ 29,90</div>
+                    <div style="display:inline-block; background:#ef4444; color:#fff; font-size:10px; font-weight:800; padding:4px 10px; border-radius:99px; margin-top:4px; text-transform:uppercase;">Até o dia 12 de dezembro</div>
+                </div>
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;">
+                    <div style="font-size:11px; color:#64748b; font-weight:800; text-transform:uppercase; margin-bottom:4px;">Chave Pix (CPF)</div>
+                    <div style="font-size:16px; color:#0f172a; font-weight:900; letter-spacing:0.5px; margin-bottom:10px;">04152750324</div>
+                    <button type="button" onclick="window.copiarPixOferta(this)" style="background:#0f172a; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; width:100%;">
+                        <i class="fa-regular fa-copy"></i> COPIAR CHAVE PIX
+                    </button>
+                </div>
+                <p style="color:#475569; font-size:12px; margin:0 0 10px 0; font-weight:600;">Após o pagamento, envie o comprovante no WhatsApp para liberar o acesso:</p>
+                <a href="${linkZap}" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; background:#25d366; color:#fff; text-decoration:none; padding:13px; border-radius:12px; font-size:14px; font-weight:800;">
+                    <i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> ENVIAR COMPROVANTE (88) 99942-8778
+                </a>
+            </div>
+        `;
+        window.showAlertAluno("Oferta Especial", msg, "info");
     };
 
     window.verificarCargo = () => {
@@ -2152,6 +2226,13 @@ containerQuestao.innerHTML = `
             <div class="card-concurso-select" onclick="window.verificarCargo()">
                 <div class="cc-icon"><i class="fa-solid fa-building-columns"></i></div>
                 <div class="cc-title" id="card-concurso-nome">Carregando...</div>
+            </div>
+
+            <div id="card-concurso-proximo" class="card-concurso-select" onclick="window.abrirOfertaSemestre()" style="display:none; margin-top:16px; border-color:#f59e0b; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); position:relative;">
+                <span style="position:absolute; top:12px; right:12px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; padding:4px 10px; border-radius:99px; text-transform:uppercase;">Promoção</span>
+                <div class="cc-icon" style="color:#d97706;"><i class="fa-solid fa-lock"></i></div>
+                <div class="cc-title" id="card-proximo-nome" style="color:#92400e;">Próximo Semestre</div>
+                <div class="cc-subtitle" style="color:#b45309; margin-top:4px;">Toque para liberar com desconto</div>
             </div>
         </div>
 
