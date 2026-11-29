@@ -221,17 +221,25 @@ window.Router.register('homeconcurseiro', async () => {
         }
     };
 
-    // NAVEGAÇÃO ENTRE VIEWS
-    window.irParaView = (idView) => {
-        document.querySelectorAll('.view-concurseiro').forEach(v => v.style.display = 'none');
-        document.getElementById(idView).style.display = 'block';
+    const alunoJaFezQuestao = () => {
+        if (!dadosConcurso) return false;
+        if (localStorage.getItem(`p4f_fez_questao_${userAtual.uid}_${dadosConcurso.id}`) === '1') return true;
+        const prefixo = `p4f_prog_${userAtual.uid}_${dadosConcurso.id}_`;
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefixo)) {
+                try {
+                    const obj = JSON.parse(localStorage.getItem(k) || '{}');
+                    if (obj.totalFeitas > 0) return true;
+                } catch (e) {}
+            }
+        }
+        return false;
     };
 
-    window.iniciarJornada = () => {
+    const atualizarCardProximoSemestre = () => {
         if (!dadosConcurso) return;
         const tituloAtual = dadosConcurso.titulo || '';
-        document.getElementById('card-concurso-nome').innerText = tituloAtual;
-
         const cardProximo = document.getElementById('card-concurso-proximo');
         const tituloLimpo = tituloAtual.toLowerCase().replace(/\s+/g, '');
         let nomeProximo = '';
@@ -242,14 +250,27 @@ window.Router.register('homeconcurseiro', async () => {
             nomeProximo = '3º Semestre';
         }
 
-        if (nomeProximo && cardProximo) {
+        if (nomeProximo && cardProximo && alunoJaFezQuestao()) {
             document.getElementById('card-proximo-nome').innerText = nomeProximo;
             cardProximo.style.display = 'block';
             window.dadosOfertaSemestre = { atual: tituloAtual, proximo: nomeProximo };
         } else if (cardProximo) {
             cardProximo.style.display = 'none';
         }
+    };
 
+    // NAVEGAÇÃO ENTRE VIEWS
+    window.irParaView = (idView) => {
+        document.querySelectorAll('.view-concurseiro').forEach(v => v.style.display = 'none');
+        document.getElementById(idView).style.display = 'block';
+        if (idView === 'view-concurso') {
+            atualizarCardProximoSemestre();
+        }
+    };
+
+    window.iniciarJornada = () => {
+        if (!dadosConcurso) return;
+        document.getElementById('card-concurso-nome').innerText = dadosConcurso.titulo || '';
         window.irParaView('view-concurso');
     };
 
@@ -293,7 +314,8 @@ window.Router.register('homeconcurseiro', async () => {
                 </div>
                 <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;">
                     <div style="font-size:11px; color:#64748b; font-weight:800; text-transform:uppercase; margin-bottom:4px;">Chave Pix (CPF)</div>
-                    <div style="font-size:16px; color:#0f172a; font-weight:900; letter-spacing:0.5px; margin-bottom:10px;">04152750324</div>
+                    <div style="font-size:15px; color:#0f172a; font-weight:900; letter-spacing:0.5px; margin-bottom:2px;">04152750324</div>
+                    <div style="font-size:12px; color:#475569; font-weight:700; margin-bottom:10px;">Favorecido: Rafael Alves da Silva</div>
                     <button type="button" onclick="window.copiarPixOferta(this)" style="background:#0f172a; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; width:100%;">
                         <i class="fa-regular fa-copy"></i> COPIAR CHAVE PIX
                     </button>
@@ -1715,10 +1737,11 @@ containerQuestao.innerHTML = `
 
         atualizarPlacarEstatisticas();
 
-        try {
+       try {
             const chaveSalvar = chaveProgressoAtual || disciplinaSelecionada;
             const cacheProgKey = `p4f_prog_${userAtual.uid}_${dadosConcurso.id}_${chaveSalvar}`;
             localStorage.setItem(cacheProgKey, JSON.stringify(progressoUsuario));
+            localStorage.setItem(`p4f_fez_questao_${userAtual.uid}_${dadosConcurso.id}`, '1');
             
             const refDoc = doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_${chaveSalvar}`);
             setDoc(refDoc, progressoUsuario, { merge: true });
