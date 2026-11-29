@@ -326,9 +326,32 @@ window.Router.register('questoesmaster', async () => {
         localStorage.setItem('p4f_rascunho_questoes', JSON.stringify(rascunho));
     };
 
+    const aplicarUltimaSelecao = () => {
+        const ultima = localStorage.getItem('p4f_ultima_selecao_conc');
+        if (!ultima || idEditandoAtv) return;
+        try {
+            const data = JSON.parse(ultima);
+            if (data.concursoId) {
+                const selConc = document.getElementById('select-concurso-master');
+                if (selConc) selConc.value = data.concursoId;
+            }
+            if (data.disciplina) {
+                const selDisc = document.getElementById('select-disciplina-master');
+                if (selDisc) selDisc.value = data.disciplina;
+            }
+            if (data.cargosIds && Array.isArray(data.cargosIds)) {
+                window.cargosSelecionadosVal = data.cargosIds;
+                window.atualizarTextoBotaoCargos();
+            }
+        } catch (e) {}
+    };
+
     const recuperarRascunho = () => {
         const salvo = localStorage.getItem('p4f_rascunho_questoes');
-        if(!salvo || idEditandoAtv) return;
+        if(!salvo || idEditandoAtv) {
+            aplicarUltimaSelecao();
+            return;
+        }
         try {
             const data = JSON.parse(salvo);
             if (data.concursoId) {
@@ -599,14 +622,19 @@ window.Router.register('questoesmaster', async () => {
                 window.mostrarToastSucessoConc("Bateria de questões publicada!");
             }
 
+            localStorage.setItem('p4f_ultima_selecao_conc', JSON.stringify({
+                concursoId: selectConcurso.value,
+                disciplina: disciplinaVal,
+                cargosIds: [...cargosSelecionadosParaEnvio]
+            }));
             localStorage.removeItem('p4f_rascunho_questoes');
             abasCarregadas.enviadas = false;
             
             document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
-            document.querySelectorAll('select.input-premium').forEach(el => {
-                if(el.id !== 'select-concurso-master' && el.tagName.toLowerCase() === 'select') el.value = 'A';
-            });
-            window.cargosSelecionadosVal = [];
+            for (let i = 1; i <= 50; i++) {
+                const selCorreta = document.getElementById(`correct-${i}`);
+                if (selCorreta) selCorreta.value = 'A';
+            }
             window.atualizarTextoBotaoCargos();
             
             window.switchMainTabConc('enviadas');
@@ -643,8 +671,22 @@ window.Router.register('questoesmaster', async () => {
 
             let todasEnviadas = window.memoriaAtividadesConc;
 
+            const filtroConcurso = document.getElementById('filtro-concurso-conc');
             const filtroSelect = document.getElementById('filtro-disciplina-conc');
             const filtroCargo = document.getElementById('filtro-cargo-conc');
+
+            if (filtroConcurso) {
+                const concursosUnicos = [...new Set(todasEnviadas.map(item => item.concursoNome))].filter(Boolean).sort();
+                const valorAtualConc = filtroConcurso.value;
+                filtroConcurso.innerHTML = '<option value="todos">TODOS OS CONCURSOS</option>';
+                concursosUnicos.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.innerText = c.toUpperCase();
+                    if (c === valorAtualConc) opt.selected = true;
+                    filtroConcurso.appendChild(opt);
+                });
+            }
 
             if (filtroSelect) {
                 const disciplinasUnicas = [...new Set(todasEnviadas.map(item => item.disciplina))].filter(Boolean).sort();
@@ -672,13 +714,15 @@ window.Router.register('questoesmaster', async () => {
                 });
             }
 
+            const valorFiltroConc = filtroConcurso ? filtroConcurso.value : 'todos';
             const valorFiltroDisc = filtroSelect ? filtroSelect.value : 'todas';
             const valorFiltroCargo = filtroCargo ? filtroCargo.value : 'todos';
 
             enviadasCache = todasEnviadas.filter(item => {
+                const passaConc = valorFiltroConc === 'todos' || item.concursoNome === valorFiltroConc;
                 const passaDisc = valorFiltroDisc === 'todas' || item.disciplina === valorFiltroDisc;
                 const passaCargo = valorFiltroCargo === 'todos' || item.cargoNome === valorFiltroCargo;
-                return passaDisc && passaCargo;
+                return passaConc && passaDisc && passaCargo;
             });
 
             if (enviadasCache.length === 0) {
@@ -951,6 +995,9 @@ setTimeout(() => {
             </div>
             <div id="container-filtro-conc" style="display:none; align-items:center; gap:10px; margin-bottom: 5px;">
                 <span style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">FILTRAR:</span>
+                <select id="filtro-concurso-conc" class="input-premium" style="margin:0; width:180px; padding:6px; font-size:11px; font-weight:bold; color:#0f172a;" onchange="window.paginaAtualEnviadasConc = 1; window.carregarAtividadesEnviadasConc()">
+                    <option value="todos">TODOS OS CONCURSOS</option>
+                </select>
                 <select id="filtro-disciplina-conc" class="input-premium" style="margin:0; width:180px; padding:6px; font-size:11px; font-weight:bold; color:#0f172a;" onchange="window.paginaAtualEnviadasConc = 1; window.carregarAtividadesEnviadasConc()">
                     <option value="todas">TODAS AS DISCIPLINAS</option>
                 </select>
