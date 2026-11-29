@@ -1996,7 +1996,7 @@ containerQuestao.innerHTML = `
         @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
         /* Placar em Botoes */
-        .placar-stats { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 25px; }
+        .placar-stats { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 12px; }
         .stat-btn { flex: 1; min-width: 0; background: #fff; border: 1px solid #e2e8f0; padding: 10px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .stat-btn:hover { border-color: #cbd5e1; transform: translateY(-2px); }
         .stat-valor { font-size: 15px; font-weight: 900; color: #0f172a; }
@@ -2006,7 +2006,7 @@ containerQuestao.innerHTML = `
         .btn-proxima-desk { display: none; background: #38bdf8; color: #0f172a; border: none; padding: 16px 20px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; box-shadow: 0 4px 15px rgba(56,189,248,0.2); transition: 0.2s; }
         .btn-proxima-desk:hover { background: #0ea5e9; }
         
-        .instrucao-swipe { display: block; text-align: center; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 15px; letter-spacing: 0.5px; }
+        .instrucao-swipe { display: block; text-align: center; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 8px; letter-spacing: 0.5px; }
 
         @media (min-width: 769px) {
             .btn-proxima-desk { display: flex; justify-content: center; align-items: center; gap: 10px; }
@@ -2346,7 +2346,7 @@ containerQuestao.innerHTML = `
                 </div>
 
                 <button class="btn-proxima-desk" onclick="window.avancarPosResposta()">PRÓXIMA QUESTÃO <i class="fa-solid fa-arrow-right"></i></button>
-                <span class="instrucao-swipe">Deslize para a esquerda para avançar</span>
+                <span class="instrucao-swipe">Arraste o card da questão para a esquerda para avançar</span>
             </div>
         </div>
 
