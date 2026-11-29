@@ -408,7 +408,16 @@ window.Router.register('questoesmaster', async () => {
                        "1. Cada questão deve ter 5 alternativas (a, b, c, d, e).\n" +
                        "2. O gabarito precisa ser mesclado/aleatório (não deixe respostas corretas seguidas na mesma letra).\n" +
                        "3. Mantenha os enunciados diretos e as alternativas curtas e objetivas (evite textos longos, crie alternativas de no máximo 2 linhas) para que caibam bem na tela do celular.\n" +
-                       "4. Formate rigorosamente neste padrão exato para todas as 50 questões (sem negrito e sem pular linhas extras no meio da questão):\n\n" +
+                       "4. VARIEDADE MÁXIMA: É proibido repetir a mesma estrutura de pergunta em questões seguidas. Alterne obrigatoriamente entre diferentes estilos de cobrança de bancas de concurso ao longo das 50 questões, adaptando ao tema:\n" +
+                       "- Situações práticas ou casos hipotéticos curtos (aplicação real do conteúdo);\n" +
+                       "- Identificação de erro ou exceção (ex: 'Assinale a alternativa INCORRETA' ou 'EXCETO');\n" +
+                       "- Preenchimento de lacunas em regras, frases ou conceitos;\n" +
+                       "- Comparação, classificação ou exclusão (ex: 'Qual item NÃO pertence ao grupo?');\n" +
+                       "- Pegadinhas clássicas de banca (troca de termos parecidos, inversão de conceitos ou palavras restritivas como 'sempre/nunca/apenas');\n" +
+                       "- Relação de causa e consequência, ordem lógica ou sequências;\n" +
+                       "- Análise de afirmações curtas (ex: 'Sobre o tema X, é correto afirmar que...');\n" +
+                       "- Definição direta ou conceito puro (use no máximo em 15% das questões).\n" +
+                       "5. Formate rigorosamente neste padrão exato para todas as 50 questões (sem negrito e sem pular linhas extras no meio da questão):\n\n" +
                        "1) Enunciado curto da questão aqui\n" +
                        "a) alternativa a\n" +
                        "b) alternativa b\n" +
