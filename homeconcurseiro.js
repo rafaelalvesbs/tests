@@ -1784,9 +1784,9 @@ containerQuestao.innerHTML = `
 
     return `
     <style>
-        .hc-container { width: 100%; min-height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; background: #f0f9ff; padding-bottom: 50px; }
+        .hc-container { width: 100%; min-height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; background: #f0f9ff; padding-bottom: 50px; overflow-x: hidden; box-sizing: border-box; }
         @media (min-width: 769px) { .hc-container { background: #f4f7f6; } }
-        .view-concurseiro { display: none; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .view-concurseiro { display: none; padding: 20px; max-width: 800px; margin: 0 auto; overflow-x: hidden; box-sizing: border-box; }
         
         /* HEADER TOPO */
         .hc-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
