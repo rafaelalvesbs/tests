@@ -1578,7 +1578,7 @@ containerQuestao.innerHTML = `
                     window.renderizarGraficoFiltrado(inicioFiltro);
                 } else {
                     const textoAviso = aba === 'cronometro'
-                        ? 'Estes dados computam automaticamente o tempo de todas as questões respondidas neste concurso, mesmo com o relógio oculto.'
+                        ? 'Estes dados computam automaticamente o tempo de todas as questões respondidas, mesmo com o relógio oculto.'
                         : 'Estes dados computam todas as questões respondidas com o temporizador ativado em todas as disciplinas deste concurso.';
 
                     areaAba.innerHTML = `
