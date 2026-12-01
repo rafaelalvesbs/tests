@@ -23,6 +23,7 @@ window.Router.register('homeconcurseiro', async () => {
     let backupProgresso = null;
     let timerInterval = null;
     let tempoSegundos = 0;
+    let inicioQuestaoTimestamp = 0;
     let modoRelogio = null;
     let tempoLimiteSegundos = 0;
     let tempoEstouradoAgora = false;
@@ -845,8 +846,8 @@ window.abrirTodasQuestoesMisturadas = async () => {
     window.explicarCronometro = () => {
         document.getElementById('modal-menu-cronometro').style.display = 'none';
         window.showAlertAluno(
-            "Como funciona o Cronômetro?",
-            "Quando ativado, o relógio verde começa a contar automaticamente assim que cada questão é aberta. Ao responder, o tempo pausa para você ver quanto levou e reinicia na próxima questão.",
+            "Como funciona o Tempo Médio?",
+            "O seu tempo em cada questão já é contabilizado automaticamente para os gráficos (diário, semanal, mensal e anual). Aqui você escolhe apenas se deseja deixar o relógio verde visível na tela ou oculto para manter o foco. Ele reinicia automaticamente a cada nova questão.",
             "info",
             () => {
                 document.getElementById('modal-menu-cronometro').style.display = 'flex';
@@ -1147,8 +1148,11 @@ window.abrirTodasQuestoesMisturadas = async () => {
         if (ehModoRevisao) {
             questaoRespondidaAgora = true;
             pararIntervaloRelogio();
-        } else if (modoRelogio) {
-            iniciarContagemQuestao();
+        } else {
+            inicioQuestaoTimestamp = Date.now();
+            if (modoRelogio) {
+                iniciarContagemQuestao();
+            }
         }
         
         document.getElementById('fim-disciplina').style.display = 'none';
@@ -1377,7 +1381,8 @@ containerQuestao.innerHTML = `
                 const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
                 if (periodo === 'diario') return lista.filter(r => r.data >= inicioHoje);
                 if (periodo === 'semanal') return lista.filter(r => r.data >= inicioHoje - (6 * 86400000));
-                return lista.filter(r => r.data >= inicioHoje - (29 * 86400000));
+                if (periodo === 'mensal') return lista.filter(r => r.data >= inicioHoje - (29 * 86400000));
+                return lista.filter(r => r.data >= inicioHoje - (364 * 86400000));
             };
 
             window.renderizarGraficoTempo = (modo, periodo) => {
@@ -1411,9 +1416,11 @@ containerQuestao.innerHTML = `
                             chave = r.disciplina || 'Geral';
                         } else if (periodo === 'semanal') {
                             chave = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-                        } else {
+                        } else if (periodo === 'mensal') {
                             const sem = Math.ceil(d.getDate() / 7);
                             chave = `Semana ${sem}`;
+                        } else {
+                            chave = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
                         }
                         if (!grupos[chave]) grupos[chave] = { soma: 0, qtd: 0 };
                         grupos[chave].soma += (r.segundos || 0);
@@ -1493,9 +1500,14 @@ containerQuestao.innerHTML = `
                         const grupos = {};
                         filtrados.forEach(r => {
                             const d = new Date(r.data);
-                            const chave = periodo === 'semanal'
-                                ? d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-                                : `Semana ${Math.ceil(d.getDate() / 7)}`;
+                            let chave = '';
+                            if (periodo === 'semanal') {
+                                chave = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                            } else if (periodo === 'mensal') {
+                                chave = `Semana ${Math.ceil(d.getDate() / 7)}`;
+                            } else {
+                                chave = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+                            }
                             if (!grupos[chave]) grupos[chave] = { ok: 0, est: 0 };
                             if (r.estourou) grupos[chave].est += 1;
                             else grupos[chave].ok += 1;
@@ -1566,7 +1578,7 @@ containerQuestao.innerHTML = `
                     window.renderizarGraficoFiltrado(inicioFiltro);
                 } else {
                     const textoAviso = aba === 'cronometro'
-                        ? 'Estes dados computam todas as questões respondidas com o cronômetro ativado em todas as disciplinas deste concurso.'
+                        ? 'Estes dados computam automaticamente o tempo de todas as questões respondidas neste concurso, mesmo com o relógio oculto.'
                         : 'Estes dados computam todas as questões respondidas com o temporizador ativado em todas as disciplinas deste concurso.';
 
                     areaAba.innerHTML = `
@@ -1575,6 +1587,7 @@ containerQuestao.innerHTML = `
                             <button class="btn-periodo" data-periodo="diario" onclick="window.renderizarGraficoTempo('${aba}', 'diario')">Diário</button>
                             <button class="btn-periodo" data-periodo="semanal" onclick="window.renderizarGraficoTempo('${aba}', 'semanal')">Semanal</button>
                             <button class="btn-periodo" data-periodo="mensal" onclick="window.renderizarGraficoTempo('${aba}', 'mensal')">Mensal</button>
+                            <button class="btn-periodo" data-periodo="anual" onclick="window.renderizarGraficoTempo('${aba}', 'anual')">Anual</button>
                         </div>
                         <div id="conteudo-grafico-tempo"></div>
                     `;
@@ -1585,7 +1598,7 @@ containerQuestao.innerHTML = `
             containerLista.innerHTML = `
                 <div class="abas-graficos">
                     <button class="aba-graf-btn ativa" data-aba="aproveitamento" onclick="window.trocarAbaGraficos('aproveitamento')">Aproveitamento</button>
-                    <button class="aba-graf-btn" data-aba="cronometro" onclick="window.trocarAbaGraficos('cronometro')">Cronômetro</button>
+                    <button class="aba-graf-btn" data-aba="cronometro" onclick="window.trocarAbaGraficos('cronometro')">Tempo Médio</button>
                     <button class="aba-graf-btn" data-aba="temporizador" onclick="window.trocarAbaGraficos('temporizador')">Temporizador</button>
                 </div>
                 <div id="area-aba-graficos"></div>
@@ -1707,28 +1720,41 @@ containerQuestao.innerHTML = `
         const displayTimer = document.getElementById('display-timer');
         if (displayTimer) displayTimer.classList.remove('tempo-estourado');
 
-        if (modoRelogio === 'cronometro' || modoRelogio === 'temporizador') {
-            const histKey = `p4f_hist_tempo_${userAtual.uid}_${dadosConcurso.id}`;
-            const histAtual = JSON.parse(localStorage.getItem(histKey) || '[]');
-            const tempoGasto = modoRelogio === 'cronometro'
-                ? tempoSegundos
-                : (tempoEstouradoAgora ? tempoLimiteSegundos : Math.max(0, tempoLimiteSegundos - tempoSegundos));
+        const histKey = `p4f_hist_tempo_${userAtual.uid}_${dadosConcurso.id}`;
+        const histAtual = JSON.parse(localStorage.getItem(histKey) || '[]');
+        const agoraMs = Date.now();
+        const tempoRealGasto = inicioQuestaoTimestamp > 0
+            ? Math.max(1, Math.round((agoraMs - inicioQuestaoTimestamp) / 1000))
+            : tempoSegundos;
+
+        histAtual.push({
+            modo: 'cronometro',
+            disciplina: disciplinaSelecionada,
+            segundos: tempoRealGasto,
+            estourou: false,
+            data: agoraMs
+        });
+
+        if (modoRelogio === 'temporizador') {
+            const tempoTemp = tempoEstouradoAgora
+                ? tempoLimiteSegundos
+                : Math.max(0, tempoLimiteSegundos - tempoSegundos);
 
             histAtual.push({
-                modo: modoRelogio,
+                modo: 'temporizador',
                 disciplina: disciplinaSelecionada,
-                segundos: tempoGasto,
-                estourou: modoRelogio === 'temporizador' ? tempoEstouradoAgora : false,
-                data: Date.now()
+                segundos: tempoTemp,
+                estourou: tempoEstouradoAgora,
+                data: agoraMs
             });
-
-            localStorage.setItem(histKey, JSON.stringify(histAtual));
-            setDoc(
-                doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_hist_tempo`),
-                { registros: histAtual },
-                { merge: true }
-            ).catch(() => {});
         }
+
+        localStorage.setItem(histKey, JSON.stringify(histAtual));
+        setDoc(
+            doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_hist_tempo`),
+            { registros: histAtual },
+            { merge: true }
+        ).catch(() => {});
 
         const correta = questaoAtual.correta.toUpperCase();
         const acertou = letraSelecionada === correta;
@@ -2002,11 +2028,11 @@ containerQuestao.innerHTML = `
         @keyframes piscarCardVermelho { 0%, 100% { background-color: #ffffff; border-color: #e2e8f0; } 50% { background-color: #fee2e2; border-color: #fca5a5; } }
        .card-tempo-estourado { animation: piscarCardVermelho 0.8s infinite; }
         .modal-aluno-content, .modal-aluno-content * { box-sizing: border-box; }
-        .abas-graficos { display: flex; gap: 8px; margin-bottom: 18px; width: 100%; box-sizing: border-box; }
-        .aba-graf-btn { flex: 1; padding: 10px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+        .abas-graficos { display: flex; gap: 6px; margin-bottom: 18px; width: 100%; box-sizing: border-box; }
+        .aba-graf-btn { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 10.5px; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: 0.2s; }
         .aba-graf-btn.ativa { background: #0f172a; color: #fff; border-color: #0f172a; }
-        .filtros-periodo { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 24px; width: 100%; box-sizing: border-box; }
-        .btn-periodo { flex: 1; max-width: 110px; padding: 8px 6px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; text-align: center; }
+        .filtros-periodo { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 24px; width: 100%; box-sizing: border-box; }
+        .btn-periodo { flex: 1; min-width: 0; padding: 8px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer; text-align: center; white-space: nowrap; }
         .btn-periodo.ativo-verde { background: #10b981; color: #fff; border-color: #10b981; }
         .btn-periodo.ativo-vermelho { background: #ef4444; color: #fff; border-color: #ef4444; }
         .resumo-tempo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
@@ -2185,8 +2211,8 @@ containerQuestao.innerHTML = `
                 <div style="font-size: 36px; color: #0f172a; margin-bottom: 12px;"><i class="fa-solid fa-clock"></i></div>
                 <h3 style="color:#0f172a; margin-top:0; font-size: 20px; font-weight: 900; margin-bottom: 18px;">Controle de Tempo</h3>
                 <div style="display:flex; flex-direction: column; gap:12px;">
-                    <button class="btn-modal-aluno" style="background:#10b981; margin-top:0; font-size:13px; line-height:1.4; padding:14px;" onclick="window.abrirModalCronometro()">Deseja contar o tempo em que você resolve cada questão?</button>
-                    <button class="btn-modal-aluno" style="background:#ef4444; margin-top:0; font-size:13px; line-height:1.4; padding:14px;" onclick="window.abrirModalTemporizador()">Deseja limitar o tempo para resolver cada questão?</button>
+                    <button class="btn-modal-aluno" style="background:#10b981; margin-top:0; font-size:13px; line-height:1.4; padding:14px;" onclick="window.abrirModalCronometro()">Tempo Médio (mostrar ou ocultar o relógio verde na tela)</button>
+                    <button class="btn-modal-aluno" style="background:#ef4444; margin-top:0; font-size:13px; line-height:1.4; padding:14px;" onclick="window.abrirModalTemporizador()">Temporizador (limitar o tempo para resolver cada questão)</button>
                     <button class="btn-modal-aluno" style="background:#f1f5f9; color:#64748b; margin-top:4px;" onclick="this.closest('.modal-aluno').style.display='none'">FECHAR</button>
                 </div>
             </div>
@@ -2196,11 +2222,11 @@ containerQuestao.innerHTML = `
         <div id="modal-menu-cronometro" class="modal-aluno">
             <div class="modal-aluno-content">
                 <div style="font-size: 36px; color: #10b981; margin-bottom: 10px;"><i class="fa-solid fa-stopwatch"></i></div>
-                <h3 style="color:#0f172a; margin-top:0; font-size: 20px; font-weight: 900; margin-bottom: 15px;">Cronômetro</h3>
+                <h3 style="color:#0f172a; margin-top:0; font-size: 20px; font-weight: 900; margin-bottom: 15px;">Tempo Médio</h3>
                 <div style="display:flex; flex-direction: column; gap:10px;">
                     <button class="btn-modal-aluno" style="background:#0f172a; margin-top:0;" onclick="window.explicarCronometro()">COMO FUNCIONA?</button>
-                    <button class="btn-modal-aluno" style="background:#10b981; margin-top:0;" onclick="window.ativarCronometro()">ATIVAR</button>
-                    <button class="btn-modal-aluno" style="background:#ef4444; margin-top:0;" onclick="window.desativarRelogio()">DESATIVAR</button>
+                    <button class="btn-modal-aluno" style="background:#10b981; margin-top:0;" onclick="window.ativarCronometro()">MOSTRAR RELÓGIO</button>
+                    <button class="btn-modal-aluno" style="background:#ef4444; margin-top:0;" onclick="window.desativarRelogio()">OCULTAR RELÓGIO</button>
                     <button class="btn-modal-aluno" style="background:#f1f5f9; color:#64748b; margin-top:4px;" onclick="this.closest('.modal-aluno').style.display='none'">VOLTAR</button>
                 </div>
             </div>
