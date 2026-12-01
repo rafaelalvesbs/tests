@@ -279,7 +279,7 @@ window.Router.register('concurseiros', async () => {
 
       if (window.paginaAtualAtivos === undefined) window.paginaAtualAtivos = 1;
       
-      const itensPorPagina = 10;
+      const itensPorPagina = 8;
       const totalPaginas = Math.ceil(codigosAtivosCache.length / itensPorPagina);
       const inicio = (window.paginaAtualAtivos - 1) * itensPorPagina;
       const itensPagina = codigosAtivosCache.slice(inicio, inicio + itensPorPagina);
