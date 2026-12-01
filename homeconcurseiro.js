@@ -2449,7 +2449,7 @@ containerQuestao.innerHTML = `
                 <div id="render-questao-aqui"></div>
                 <div id="dica-swipe-mobile" class="dica-swipe-box">
                     <i class="fa-solid fa-arrow-left dica-swipe-seta"></i>
-                    <span class="dica-swipe-texto">arraste para proxima questao</span>
+                    <span class="dica-swipe-texto">arraste para próxima questão</span>
                 </div>
 
                 <div class="placar-stats">
