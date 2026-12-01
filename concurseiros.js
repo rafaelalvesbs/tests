@@ -219,8 +219,8 @@ window.Router.register('concurseiros', async () => {
             <h3 style="margin:0; color:#0f172a; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align: center; font-weight: 800; text-transform: uppercase;">${inf.concursoNome}</h3>
           </div>
           <div style="flex: 1.5; display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
-            <code onclick="window.copiarCodigoDireto('${inf.codigo}')" title="Clique para copiar" style="cursor: pointer; padding: 4px 10px; border-radius: 6px; background: #f1f5f9; color: #0f172a; font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; transition: 0.2s;">
-               <i class="fa-solid fa-copy" style="margin-right: 4px;"></i> ${inf.codigo}
+           <code onclick="window.abrirModalCodigo('${inf.codigo}')" title="Clique para visualizar" style="cursor: pointer; padding: 4px 10px; border-radius: 6px; background: #f1f5f9; color: #0f172a; font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; transition: 0.2s;">
+               <i class="fa-solid fa-eye" style="margin-right: 4px;"></i> ${inf.codigo}
             </code>
             <div style="display: flex; gap: 5px;">
               <button id="btn-excluir-pendente-${inf.id}" style="background:#fee2e2; color:#ef4444; border:none; border-radius:6px; padding:6px 10px; cursor:pointer; height:30px;" title="Excluir">
@@ -387,6 +387,12 @@ window.Router.register('concurseiros', async () => {
     });
   };
 
+  window.abrirModalCodigo = (codigo) => {
+    document.getElementById('texto-codigo-grande').innerText = codigo;
+    document.getElementById('btn-copiar-modal-codigo').onclick = () => window.copiarCodigoDireto(codigo);
+    document.getElementById('modal-ver-codigo').style.display = 'flex';
+  };
+
   setTimeout(() => { window.switchTabConcurseiros('cadastro'); }, 100);
 
   return `
@@ -424,7 +430,18 @@ window.Router.register('concurseiros', async () => {
     <!-- Modais Customizados -->
     <div id="modal-alert-concurseiro" class="modal-concurseiro"><div class="modal-concurseiro-content"><div id="alert-icon-concurseiro" style="margin-bottom:10px;"></div><h3 id="alert-title-concurseiro" style="color:#0f172a; margin-top:0;"></h3><div id="alert-msg-concurseiro" style="color:#64748b; margin-bottom:20px;"></div><button class="btn-publish-concurseiro" onclick="window.closeAlertConcurseiro()" style="margin-top:0;">OK</button></div></div>
     
-    <div id="modal-confirm-concurseiro" class="modal-concurseiro"><div class="modal-concurseiro-content"><h3 id="confirm-title-concurseiro" style="color:#ef4444; margin-top:0;"></h3><p id="confirm-msg-concurseiro" style="color:#64748b; margin-bottom:20px;"></p><div style="display:flex; gap:10px;"><button class="btn-publish-concurseiro" style="background:#ef4444; margin-top:0;" onclick="window.pendingConfirmActionConcurseiro()">SIM</button><button class="btn-publish-concurseiro" style="background:#f1f5f9; color:#64748b; margin-top:0;" onclick="this.closest('.modal-concurseiro').style.display='none'">NÃO</button></div></div></div>
+   <div id="modal-confirm-concurseiro" class="modal-concurseiro"><div class="modal-concurseiro-content"><h3 id="confirm-title-concurseiro" style="color:#ef4444; margin-top:0;"></h3><p id="confirm-msg-concurseiro" style="color:#64748b; margin-bottom:20px;"></p><div style="display:flex; gap:10px;"><button class="btn-publish-concurseiro" style="background:#ef4444; margin-top:0;" onclick="window.pendingConfirmActionConcurseiro()">SIM</button><button class="btn-publish-concurseiro" style="background:#f1f5f9; color:#64748b; margin-top:0;" onclick="this.closest('.modal-concurseiro').style.display='none'">NÃO</button></div></div></div>
+
+    <div id="modal-ver-codigo" class="modal-concurseiro" onclick="if(event.target === this) this.style.display='none'">
+      <div class="modal-concurseiro-content">
+        <h3 style="color:#0f172a; margin-top:0; margin-bottom:10px;">Código de Acesso</h3>
+        <div id="texto-codigo-grande" style="font-size:42px; font-weight:900; letter-spacing:6px; color:#0f172a; background:#f1f5f9; padding:20px; border-radius:12px; margin-bottom:20px; font-family:monospace;"></div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button id="btn-copiar-modal-codigo" class="btn-publish-concurseiro" style="margin-top:0;"><i class="fa-solid fa-copy" style="margin-right:6px;"></i> COPIAR SENHA</button>
+          <button class="btn-publish-concurseiro" style="background:#f1f5f9; color:#64748b; margin-top:0;" onclick="document.getElementById('modal-ver-codigo').style.display='none'">FECHAR</button>
+        </div>
+      </div>
+    </div>
 
     <div style="padding: 20px;">
         <div class="header-master">
