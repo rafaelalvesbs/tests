@@ -30,6 +30,7 @@ window.Router.register('homeconcurseiro', async () => {
     let refazendoErros = false;
     let meusFeedbacks = [];
     let dicaSwipeTimer = null;
+    let dispararDicaNaEntrada = false;
 
     const getAudioCtx = () => {
         if (!window.audioCtxApp) {
@@ -447,6 +448,7 @@ window.Router.register('homeconcurseiro', async () => {
     window.abrirFavoritas = async () => {
         localStorage.setItem(`p4f_ja_abriu_favs_${userAtual.uid}`, "sim");
         disciplinaSelecionada = "FAVORITAS";
+        dispararDicaNaEntrada = true;
         document.getElementById('loader-questoes').style.display = 'flex';
         window.irParaView('view-questoes');
 
@@ -499,6 +501,7 @@ window.Router.register('homeconcurseiro', async () => {
 
     window.abrirReportadas = async () => {
         disciplinaSelecionada = "REPORTADAS";
+        dispararDicaNaEntrada = true;
         document.getElementById('loader-questoes').style.display = 'flex';
         window.irParaView('view-questoes');
 
@@ -550,6 +553,7 @@ window.Router.register('homeconcurseiro', async () => {
    window.abrirQuestoesDisciplina = async (disciplina) => {
         disciplinaSelecionada = disciplina;
         chaveProgressoAtual = disciplina;
+        dispararDicaNaEntrada = true;
         document.getElementById('area-resolucao').style.display = 'none';
         document.getElementById('fim-disciplina').style.display = 'none';
         document.getElementById('loader-questoes').style.display = 'flex';
@@ -637,6 +641,7 @@ window.Router.register('homeconcurseiro', async () => {
 window.abrirTodasQuestoesMisturadas = async () => {
         disciplinaSelecionada = "MISTURADO";
         chaveProgressoAtual = "MISTURADO";
+        dispararDicaNaEntrada = true;
         document.getElementById('area-resolucao').style.display = 'none';
         document.getElementById('fim-disciplina').style.display = 'none';
         document.getElementById('loader-questoes').style.display = 'flex';
@@ -1249,37 +1254,41 @@ containerQuestao.innerHTML = `
             dicaSwipeTimer = null;
         }
         const dicaEl = document.getElementById('dica-swipe-mobile');
-        if (dicaEl) {
-            dicaEl.classList.remove('dica-swipe-ativa');
-            dicaEl.style.display = 'none';
-        }
         const cardQAtual = document.getElementById('card-questao-atual');
-        if (cardQAtual) {
-            cardQAtual.classList.remove('papel-enrolando-esq');
-        }
 
-        if (window.innerWidth < 769 && dadosConcurso) {
-            const chaveDica = `p4f_dica_swipe_${userAtual.uid}_${dadosConcurso.id}`;
-            const vezesVistas = parseInt(localStorage.getItem(chaveDica) || '0', 10);
-            if (vezesVistas < 5 && dicaEl) {
-                localStorage.setItem(chaveDica, String(vezesVistas + 1));
-                dicaEl.style.display = 'flex';
-                void dicaEl.offsetWidth;
-                dicaEl.classList.add('dica-swipe-ativa');
-                if (cardQAtual) {
-                    cardQAtual.classList.add('papel-enrolando-esq');
-                }
-               dicaSwipeTimer = setTimeout(() => {
-                    dicaEl.classList.remove('dica-swipe-ativa');
+        if (dispararDicaNaEntrada) {
+            dispararDicaNaEntrada = false;
+            if (dicaEl) {
+                dicaEl.classList.remove('dica-swipe-ativa');
+                dicaEl.style.display = 'none';
+            }
+            if (cardQAtual) {
+                cardQAtual.classList.remove('papel-enrolando-esq');
+            }
+
+            if (window.innerWidth < 769 && dadosConcurso) {
+                const chaveDica = `p4f_dica_swipe_${userAtual.uid}_${dadosConcurso.id}`;
+                const vezesEntradas = parseInt(localStorage.getItem(chaveDica) || '0', 10);
+                if (vezesEntradas < 5 && dicaEl) {
+                    localStorage.setItem(chaveDica, String(vezesEntradas + 1));
+                    dicaEl.style.display = 'flex';
+                    void dicaEl.offsetWidth;
+                    dicaEl.classList.add('dica-swipe-ativa');
                     if (cardQAtual) {
-                        cardQAtual.classList.remove('papel-enrolando-esq');
+                        cardQAtual.classList.add('papel-enrolando-esq');
                     }
-                    setTimeout(() => {
-                        if (!dicaEl.classList.contains('dica-swipe-ativa')) {
-                            dicaEl.style.display = 'none';
+                    dicaSwipeTimer = setTimeout(() => {
+                        dicaEl.classList.remove('dica-swipe-ativa');
+                        if (cardQAtual) {
+                            cardQAtual.classList.remove('papel-enrolando-esq');
                         }
-                    }, 450);
-                }, 4200);
+                        setTimeout(() => {
+                            if (!dicaEl.classList.contains('dica-swipe-ativa')) {
+                                dicaEl.style.display = 'none';
+                            }
+                        }, 450);
+                    }, 4200);
+                }
             }
         }
     };
