@@ -29,6 +29,7 @@ window.Router.register('homeconcurseiro', async () => {
     let modoFocoAtivo = false;
     let refazendoErros = false;
     let meusFeedbacks = [];
+    let dicaSwipeTimer = null;
 
     const getAudioCtx = () => {
         if (!window.audioCtxApp) {
@@ -1242,6 +1243,45 @@ containerQuestao.innerHTML = `
             if (placar) placar.style.display = 'none';
             questoesPendentes.shift();
         }
+
+        if (dicaSwipeTimer) {
+            clearTimeout(dicaSwipeTimer);
+            dicaSwipeTimer = null;
+        }
+        const dicaEl = document.getElementById('dica-swipe-mobile');
+        if (dicaEl) {
+            dicaEl.classList.remove('dica-swipe-ativa');
+            dicaEl.style.display = 'none';
+        }
+        const cardQAtual = document.getElementById('card-questao-atual');
+        if (cardQAtual) {
+            cardQAtual.classList.remove('papel-enrolando-esq');
+        }
+
+        if (window.innerWidth < 769 && dadosConcurso) {
+            const chaveDica = `p4f_dica_swipe_${userAtual.uid}_${dadosConcurso.id}`;
+            const vezesVistas = parseInt(localStorage.getItem(chaveDica) || '0', 10);
+            if (vezesVistas < 5 && dicaEl) {
+                localStorage.setItem(chaveDica, String(vezesVistas + 1));
+                dicaEl.style.display = 'flex';
+                void dicaEl.offsetWidth;
+                dicaEl.classList.add('dica-swipe-ativa');
+                if (cardQAtual) {
+                    cardQAtual.classList.add('papel-enrolando-esq');
+                }
+                dicaSwipeTimer = setTimeout(() => {
+                    dicaEl.classList.remove('dica-swipe-ativa');
+                    if (cardQAtual) {
+                        cardQAtual.classList.remove('papel-enrolando-esq');
+                    }
+                    setTimeout(() => {
+                        if (!dicaEl.classList.contains('dica-swipe-ativa')) {
+                            dicaEl.style.display = 'none';
+                        }
+                    }, 350);
+                }, 2600);
+            }
+        }
     };
 
     const atualizarPlacarEstatisticas = () => {
@@ -2018,6 +2058,77 @@ containerQuestao.innerHTML = `
         @keyframes spinQ { to { transform: rotate(360deg); } }
         @keyframes pageSwipeOut { 0% { transform: translateX(0) scale(1) rotateY(0); opacity: 1; } 100% { transform: translateX(-100%) scale(0.95) rotateY(-20deg); opacity: 0.3; } }
         @keyframes pageSwipeIn { 0% { transform: translateX(100%) scale(0.95) rotateY(20deg); opacity: 0.3; } 100% { transform: translateX(0) scale(1) rotateY(0); opacity: 1; } }
+
+        #dica-swipe-mobile { display: none; }
+        @media (max-width: 768px) {
+            #render-questao-aqui { perspective: 900px; }
+            @keyframes enrolarPapelEsquerda {
+                0% {
+                    transform: translateX(0) rotateY(0deg) skewY(0deg);
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+                }
+                45% {
+                    transform: translateX(-18px) rotateY(14deg) skewY(-2deg);
+                    box-shadow: 12px 10px 24px rgba(15,23,42,0.16);
+                }
+                80% {
+                    transform: translateX(-10px) rotateY(8deg) skewY(-1deg);
+                    box-shadow: 8px 6px 16px rgba(15,23,42,0.1);
+                }
+                100% {
+                    transform: translateX(0) rotateY(0deg) skewY(0deg);
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+                }
+            }
+            .papel-enrolando-esq {
+                transform-origin: left center;
+                animation: enrolarPapelEsquerda 2.3s ease-in-out forwards;
+            }
+            @keyframes flechaSaindoEsquerda {
+                0% { transform: translateX(12px); opacity: 0.2; }
+                50% { transform: translateX(-14px); opacity: 1; }
+                100% { transform: translateX(-24px); opacity: 0.35; }
+            }
+            .dica-swipe-box {
+                position: fixed;
+                left: 50%;
+                top: 44%;
+                transform: translate(-50%, -50%);
+                z-index: 950;
+                display: none;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                background: rgba(15, 23, 42, 0.9);
+                color: #fff;
+                padding: 12px 18px;
+                border-radius: 14px;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+            }
+            .dica-swipe-box.dica-swipe-ativa {
+                display: flex;
+                opacity: 1;
+            }
+            .dica-swipe-seta {
+                font-size: 22px;
+                color: #38bdf8;
+                animation: flechaSaindoEsquerda 1.1s ease-in-out infinite;
+            }
+            .dica-swipe-texto {
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.3px;
+                color: #f8fafc;
+                white-space: nowrap;
+            }
+        }
+        @media (min-width: 769px) {
+            .dica-swipe-box { display: none !important; }
+        }
         
         .modal-aluno { position:fixed; inset:0; background:rgba(15, 23, 42, 0.7); backdrop-filter:blur(4px); display:none; justify-content:center; align-items:center; z-index:9999; padding:20px; }
         .modal-aluno-content { background:#fff; width:100%; max-width:400px; border-radius:24px; padding:30px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
@@ -2325,6 +2436,10 @@ containerQuestao.innerHTML = `
                 </div>
 
                 <div id="render-questao-aqui"></div>
+                <div id="dica-swipe-mobile" class="dica-swipe-box">
+                    <i class="fa-solid fa-arrow-left dica-swipe-seta"></i>
+                    <span class="dica-swipe-texto">arraste para proxima questao</span>
+                </div>
 
                 <div class="placar-stats">
                     <button class="stat-btn" onclick="window.abrirModoRevisao('todas')">
