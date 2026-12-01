@@ -2028,8 +2028,8 @@ containerQuestao.innerHTML = `
         @keyframes piscarCardVermelho { 0%, 100% { background-color: #ffffff; border-color: #e2e8f0; } 50% { background-color: #fee2e2; border-color: #fca5a5; } }
        .card-tempo-estourado { animation: piscarCardVermelho 0.8s infinite; }
         .modal-aluno-content, .modal-aluno-content * { box-sizing: border-box; }
-        .abas-graficos { display: flex; gap: 6px; margin-bottom: 18px; width: 100%; box-sizing: border-box; }
-        .aba-graf-btn { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 10.5px; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: 0.2s; }
+        .abas-graficos { display: flex; gap: 5px; margin-bottom: 18px; width: 100%; box-sizing: border-box; }
+        .aba-graf-btn { flex: 1 1 auto; padding: 10px 6px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 10px; font-weight: 700; letter-spacing: -0.2px; color: #475569; cursor: pointer; white-space: nowrap; transition: 0.2s; }
         .aba-graf-btn.ativa { background: #0f172a; color: #fff; border-color: #0f172a; }
         .filtros-periodo { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 24px; width: 100%; box-sizing: border-box; }
         .btn-periodo { flex: 1; min-width: 0; padding: 8px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer; text-align: center; white-space: nowrap; }
