@@ -1269,7 +1269,7 @@ containerQuestao.innerHTML = `
                 if (cardQAtual) {
                     cardQAtual.classList.add('papel-enrolando-esq');
                 }
-                dicaSwipeTimer = setTimeout(() => {
+               dicaSwipeTimer = setTimeout(() => {
                     dicaEl.classList.remove('dica-swipe-ativa');
                     if (cardQAtual) {
                         cardQAtual.classList.remove('papel-enrolando-esq');
@@ -1278,8 +1278,8 @@ containerQuestao.innerHTML = `
                         if (!dicaEl.classList.contains('dica-swipe-ativa')) {
                             dicaEl.style.display = 'none';
                         }
-                    }, 350);
-                }, 2600);
+                    }, 450);
+                }, 4200);
             }
         }
     };
@@ -2082,31 +2082,32 @@ containerQuestao.innerHTML = `
             }
             .papel-enrolando-esq {
                 transform-origin: left center;
-                animation: enrolarPapelEsquerda 2.3s ease-in-out forwards;
+                animation: enrolarPapelEsquerda 3.6s ease-in-out forwards;
             }
             @keyframes flechaSaindoEsquerda {
-                0% { transform: translateX(12px); opacity: 0.2; }
-                50% { transform: translateX(-14px); opacity: 1; }
-                100% { transform: translateX(-24px); opacity: 0.35; }
+                0% { transform: translateX(8px); opacity: 0.3; }
+                45% { transform: translateX(-18px); opacity: 1; }
+                85% { transform: translateX(-34px); opacity: 0.65; }
+                100% { transform: translateX(-44px); opacity: 0; }
             }
             .dica-swipe-box {
                 position: fixed;
                 left: 50%;
-                top: 44%;
+                top: 50%;
                 transform: translate(-50%, -50%);
                 z-index: 950;
                 display: none;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                gap: 6px;
-                background: rgba(15, 23, 42, 0.9);
+                gap: 8px;
+                background: rgba(15, 23, 42, 0.92);
                 color: #fff;
-                padding: 12px 18px;
+                padding: 14px 22px;
                 border-radius: 14px;
                 pointer-events: none;
                 opacity: 0;
-                transition: opacity 0.3s ease;
+                transition: opacity 0.4s ease;
                 box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
             }
             .dica-swipe-box.dica-swipe-ativa {
@@ -2114,15 +2115,16 @@ containerQuestao.innerHTML = `
                 opacity: 1;
             }
             .dica-swipe-seta {
-                font-size: 22px;
+                font-size: 24px;
                 color: #38bdf8;
-                animation: flechaSaindoEsquerda 1.1s ease-in-out infinite;
+                animation: flechaSaindoEsquerda 1.5s ease-out infinite;
             }
             .dica-swipe-texto {
                 font-size: 11px;
                 font-weight: 800;
                 letter-spacing: 0.3px;
                 color: #f8fafc;
+                text-align: center;
                 white-space: nowrap;
             }
         }
