@@ -160,64 +160,82 @@ window.Router.register('homeconcurseiro', async () => {
             }
 
             const cacheCargoKey = `p4f_cache_cargo_${userAtual.uid}`;
+            const cacheConcursoKey = `p4f_cache_concurso_${idConcurso}`;
+            const cacheAtividadesKey = `p4f_cache_atividades_${idConcurso}`;
+
             const cargoSalvoLocal = localStorage.getItem(cacheCargoKey);
+            const concursoLocal = localStorage.getItem(cacheConcursoKey);
+            const atividadesLocal = localStorage.getItem(cacheAtividadesKey);
 
-            const qAtividades = query(collection(db, "atividades_concursos"), where("concursoId", "==", idConcurso));
-            const qFeedbacks = query(collection(db, "feedbacks_questoes"), where("usuarioId", "==", userAtual.uid), where("lido", "==", false));
+            if (concursoLocal && atividadesLocal) {
+                dadosConcurso = JSON.parse(concursoLocal);
+                todasAtividadesConcurso = JSON.parse(atividadesLocal);
+            } else {
+                const qAtividades = query(collection(db, "atividades_concursos"), where("concursoId", "==", idConcurso));
+                const [docConc, snapAtividades] = await Promise.all([
+                    getDoc(doc(db, "concursos", idConcurso)),
+                    getDocs(qAtividades)
+                ]);
 
-            const [docConc, snapAtividades, docCargoSalvo, snapF] = await Promise.all([
-                getDoc(doc(db, "concursos", idConcurso)),
-                getDocs(qAtividades),
-                getDoc(doc(db, "progresso_concurseiro", `${userAtual.uid}_cargo_fixo`)),
-                getDocs(qFeedbacks)
-            ]);
+                if (!docConc.exists()) {
+                    document.getElementById('estado-vazio-concurso').style.display = 'block';
+                    document.getElementById('view-boas-vindas').style.display = 'none';
+                    return;
+                }
 
-            if (docConc.exists()) {
                 dadosConcurso = { id: docConc.id, ...docConc.data() };
-                
                 todasAtividadesConcurso = [];
-                cargosDisponiveis = {};
-                
+
                 snapAtividades.forEach(d => {
-                    const atv = d.data();
-                    todasAtividadesConcurso.push({ idOriginal: d.id, ...atv });
-                    if(atv.cargoId && atv.cargoNome) {
-                        cargosDisponiveis[atv.cargoId] = atv.cargoNome;
-                    }
+                    todasAtividadesConcurso.push({ idOriginal: d.id, ...d.data() });
                 });
 
+                try {
+                    localStorage.setItem(cacheConcursoKey, JSON.stringify(dadosConcurso));
+                    localStorage.setItem(cacheAtividadesKey, JSON.stringify(todasAtividadesConcurso));
+                } catch (errCache) {}
+            }
+
+            cargosDisponiveis = {};
+            todasAtividadesConcurso.forEach(atv => {
+                if (atv.cargoId && atv.cargoNome) {
+                    cargosDisponiveis[atv.cargoId] = atv.cargoNome;
+                }
+            });
+
+            if (cargoSalvoLocal) {
+                cargoSelecionado = cargoSalvoLocal;
+            } else {
+                const docCargoSalvo = await getDoc(doc(db, "progresso_concurseiro", `${userAtual.uid}_cargo_fixo`));
                 if (docCargoSalvo.exists()) {
                     cargoSelecionado = docCargoSalvo.data().cargoId;
                     localStorage.setItem(cacheCargoKey, cargoSelecionado);
-                } else if (cargoSalvoLocal) {
-                    cargoSelecionado = cargoSalvoLocal;
                 }
+            }
 
-                const badgeCargo = document.getElementById('cargo-atual-badge');
-                if (cargoSelecionado) {
-                    window.filtrarDisciplinasPeloCargo();
-                    if (badgeCargo && cargosDisponiveis[cargoSelecionado]) {
-                        badgeCargo.innerHTML = `<i class="fa-solid fa-user-tie" style="margin-right: 8px;"></i>${cargosDisponiveis[cargoSelecionado]}`;
-                        badgeCargo.style.cssText = "display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); padding: 12px 20px; border-radius: 12px; margin-bottom: 25px; font-size: 15px; font-weight: 700; color: #38bdf8; border: 1px solid rgba(56,189,248,0.2); width: fit-content; margin-left: auto; margin-right: auto; gap: 8px;";
-                    } else if (badgeCargo) {
-                        badgeCargo.style.display = 'none';
-                    }
+            const badgeCargo = document.getElementById('cargo-atual-badge');
+            if (cargoSelecionado) {
+                window.filtrarDisciplinasPeloCargo();
+                if (badgeCargo && cargosDisponiveis[cargoSelecionado]) {
+                    badgeCargo.innerHTML = `<i class="fa-solid fa-user-tie" style="margin-right: 8px;"></i>${cargosDisponiveis[cargoSelecionado]}`;
+                    badgeCargo.style.cssText = "display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); padding: 12px 20px; border-radius: 12px; margin-bottom: 25px; font-size: 15px; font-weight: 700; color: #38bdf8; border: 1px solid rgba(56,189,248,0.2); width: fit-content; margin-left: auto; margin-right: auto; gap: 8px;";
                 } else if (badgeCargo) {
                     badgeCargo.style.display = 'none';
                 }
-
-                meusFeedbacks = [];
-                snapF.forEach(docF => {
-                    meusFeedbacks.push({ id: docF.id, ...docF.data() });
-                });
-
-                document.getElementById('box-carregando-inicial').style.display = 'none';
-                document.getElementById('btn-iniciar-jornada').style.display = 'block';
-
-            } else {
-                document.getElementById('estado-vazio-concurso').style.display = 'block';
-                document.getElementById('view-boas-vindas').style.display = 'none';
+            } else if (badgeCargo) {
+                badgeCargo.style.display = 'none';
             }
+
+            const qFeedbacks = query(collection(db, "feedbacks_questoes"), where("usuarioId", "==", userAtual.uid), where("lido", "==", false));
+            const snapF = await getDocs(qFeedbacks);
+            meusFeedbacks = [];
+            snapF.forEach(docF => {
+                meusFeedbacks.push({ id: docF.id, ...docF.data() });
+            });
+
+            document.getElementById('box-carregando-inicial').style.display = 'none';
+            document.getElementById('btn-iniciar-jornada').style.display = 'block';
+
         } catch (e) {
             console.error("Erro ao buscar dados:", e);
             document.getElementById('box-carregando-inicial').innerHTML = '<p style="color:#ef4444; font-size:12px;">Falha de conexão. Tente recarregar.</p>';
@@ -1750,11 +1768,13 @@ containerQuestao.innerHTML = `
         }
 
         localStorage.setItem(histKey, JSON.stringify(histAtual));
-        setDoc(
-            doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_hist_tempo`),
-            { registros: histAtual },
-            { merge: true }
-        ).catch(() => {});
+        if (histAtual.length % 10 === 0) {
+            setDoc(
+                doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_hist_tempo`),
+                { registros: histAtual },
+                { merge: true }
+            ).catch(() => {});
+        }
 
         const correta = questaoAtual.correta.toUpperCase();
         const acertou = letraSelecionada === correta;
@@ -1817,9 +1837,11 @@ containerQuestao.innerHTML = `
             const cacheProgKey = `p4f_prog_${userAtual.uid}_${dadosConcurso.id}_${chaveSalvar}`;
             localStorage.setItem(cacheProgKey, JSON.stringify(progressoUsuario));
             localStorage.setItem(`p4f_fez_questao_${userAtual.uid}_${dadosConcurso.id}`, '1');
-            
-            const refDoc = doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_${chaveSalvar}`);
-            setDoc(refDoc, progressoUsuario, { merge: true });
+
+            if (progressoUsuario.totalFeitas % 10 === 0 || questoesPendentes.length <= 1) {
+                const refDoc = doc(db, "progresso_concurseiro", `${userAtual.uid}_${dadosConcurso.id}_${chaveSalvar}`);
+                setDoc(refDoc, progressoUsuario, { merge: true });
+            }
         } catch(e) {}
 
         // Remove da fila
