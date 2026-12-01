@@ -138,13 +138,13 @@ window.Router.register('concurseiros', async () => {
 
     try {
       const userAtual = auth.currentUser;
-      const caracteresValidos = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      const caracteresValidos = 'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
       
       const promessas = [];
       
       for(let i=0; i<qtd; i++) {
-          let codigoAleatorio = 'ALU-';
-          for (let j = 0; j < 6; j++) {
+          let codigoAleatorio = '';
+          for (let j = 0; j < 4; j++) {
             codigoAleatorio += caracteresValidos.charAt(Math.floor(Math.random() * caracteresValidos.length));
           }
 
